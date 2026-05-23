@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhana Labam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #0f172a, #020617, #000);
+            color: white;
+            min-height: 100vh;
+            padding: 20px 20px 90px 20px; 
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 34px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 18px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .num {
+            font-size: 28px;
+            color: #38bdf8;
+        }
+
+        .credit { color: #22c55e; }
+        .debit { color: #ef4444; }
+        .saving { color: #a855f7; }
+
+        .main-section {
+            display: none; 
+        }
+
+        .main-section.active {
+            display: block;
+        }
+
+        .page-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        @media(max-width:900px){
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: #111827;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+        }
+
+        .add { background: #22c55e; }
+        .exp { background: #ef4444; }
+        .settingsBtn { background: #38bdf8; }
+        .pdf { background: #8b5cf6; margin-top: 15px; }
+        .excel { background: #16a34a; margin-top: 10px; }
+
+        .item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            border-left: 4px solid #38bdf8;
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+
+        #loginBox {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: black;
+            z-index: 9999;
+        }
+
+        .loginCard {
+            background: #0f172a;
+            padding: 25px;
+            border-radius: 16px;
+            width: 320px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: #0f172a;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            z-index: 999;
+            overflow-x: auto;
+            padding: 0 10px;
+            gap: 15px;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 5px 10px;
+            margin: 0;
+            width: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .nav-item.active {
+            color: #38bdf8;
+        }
+
+        .nav-item span {
+            font-size: 20px;
+        }
+
+        .management-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN -->
+    <div id="loginBox">
+        <div class="loginCard">
+            <h2>🔐 Login</h2>
+            <input id="user" type="email" placeholder="Email">
+            <input id="pass" type="password" placeholder="Password">
+            <button onclick="login()" class="add">Login</button>
+            <p id="err" style="color:red;margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <!-- APP WRAPPER -->
+    <div id="app" style="display:none;">
+        <div class="container">
+            <h1>💰 Dhana Labam Wallet</h1>
+
+            <!-- Global Dynamic Balance Metric Display Card Header -->
+            <div class="dashboard">
+                <div class="card"><span id="metric-title">No Active Page</span> Balance <h2 class="num" id="bal">0</h2></div>
+                <div class="card">Credit <h2 class="num credit" id="cr">0</h2></div>
+                <div class="card">Debit <h2 class="num debit" id="db">0</h2></div>
+                <div class="card">Saving <h2 class="num saving" id="sv">0</h2></div>
+            </div>
+
+            <!-- DYNAMIC TARGET CONTAINER FOR USER GENERATED PAGES -->
+            <div id="dynamic-pages-container">
+                <div id="page-empty-placeholder" class="main-section active">
+                    <div class="placeholder-notice" style="text-align: center; padding: 40px; color: #94a3b8; border: 2px dashed rgba(255, 255, 255, 0.1); border-radius: 16px;">
+                        <h2>👋 Welcome to Dhana Labam Wallet</h2>
+                        <p style="margin-top: 10px;">To add the Page and Use on it</p>
+                        <button class="settingsBtn" style="max-width: 250px; margin-top: 20px;" onclick="navigateToSettings()">Go to Settings & Add Page</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS PAGE (ALWAYS AVAILABLE) -->
+            <div id="page-settings" class="main-section">
+                <div style="max-width:550px; margin: 30px auto;">
+                    
+                    <!-- DYNAMIC ENTRY ENGINE: CREATE PAGES ON DEMAND -->
+                    <div class="management-card">
+                        <h3>📁 Add Custom Page</h3>
+                        <p style="color:#94a3b8; font-size:13px; margin-bottom:10px;">Add the custom page </p>
+                        <input type="text" id="newPageNameInput" placeholder="e.g., Office, Grocery, Personal Budget">
+                        <button class="add" onclick="createNewUserPage()">✨ Add Page to Workspace</button>
+                    </div>
+
+                    <!-- MASTER SYSTEM EXPORT & ISOLATED RESET CONTROL HUB -->
+                    <div class="management-card" id="report-generation-panel" style="display:none;">
+                        <h3>📊 Report Generation</h3>
+                        <p style="color:#94a3b8; font-size:13px; margin-bottom:10px;">To download the Report</p>
+                        
+                        <label style="font-size: 14px; color:#38bdf8;" for="reportScopeSelect">Target Operational Scope:</label>
+                        <select id="reportScopeSelect" onchange="toggleResetScopeButtonState()">
+                            <option value="__ALL_COMBINED__">✨ All Pages Combined</option>
+                        </select>
+                        
+                        <button class="pdf" onclick="triggerMasterPDFExport()">Download Target PDF Report</button>
+                        <button class="excel" onclick="triggerMasterCSVExport()">Download Target Excl Spreadsheet</button>
+                        
+                        <!-- ISOLATED CUSTOM LEDGER WIPE MECHANISM -->
+                        <button id="isolatedScopeResetBtn" class="exp" style="display:none; margin-top: 15px; background: #ea580c;" onclick="triggerIsolatedWorkspaceReset()">⚠ Reset Selected Workspace Only</button>
+                    </div>
+
+                    <!-- SYSTEM CONTROL PANELS -->
+                    <div class="card" style="text-align: left; padding: 20px;">
+                        <h3>⚙ System Admin</h3>
+                        <p style="color:#94a3b8; font-size:13px; margin-bottom:15px;">Clear the All entries and Log out</p>
+                        <button onclick="resetAllTransactions()" class="exp">🗑 Reset Entire Database (All Pages)</button>
+                        <button onclick="logout()" class="exp">Logout Account</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FIXED BOTTOM NAVIGATION BAR HUB -->
+        <nav class="bottom-nav" id="dynamic-nav-bar">
+            <!-- Dynamic Buttons append here -->
+            <button class="nav-item" id="nav-btn-settings" onclick="switchPage('page-settings', this, 'Settings')">
+                <span>⚙</span>Settings
+            </button>
+        </nav>
+    </div>
+
+    <!-- Export Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyArj-v6nYClbQWIPZdrujlz27o6LEViklk",
+            authDomain: "dhanalabam-53096.firebaseapp.com",
+            databaseURL: "https://dhanalabam-53096-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "dhanalabam-53096",
+            storageBucket: "dhanalabam-53096.firebasestorage.app",
+            messagingSenderId: "721926487047",
+            appId: "1:721926487047:web:bb5408d178b4043b337ea2",
+            measurementId: "G-VNQ15KB0RZ"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentScope = '';
+        let globalRawTransactions = [];
+        let userPagesSet = new Set(); 
+
+        // UI Single Page Route Controller Module
+        window.switchPage = function(pageId, navButton, scopeName) {
+            if(!document.getElementById(pageId)) return;
+
+            document.querySelectorAll('.main-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if(navButton) navButton.classList.add('active');
+
+            if(scopeName !== 'Settings' && scopeName !== 'None') {
+                currentScope = scopeName.toLowerCase();
+                document.getElementById("metric-title").innerText = scopeName;
+                calculateMetrics();
+            } else if (scopeName === 'Settings') {
+                document.getElementById("metric-title").innerText = "Settings Operations";
+            }
+        };
+
+        window.navigateToSettings = function() {
+            const settingsBtn = document.getElementById("nav-btn-settings");
+            switchPage('page-settings', settingsBtn, 'Settings');
+        };
+
+        // UI Component Factory Generator
+        function buildUserPageDOM(pageNormalized, displayTitle) {
+            if(document.getElementById(`page-${pageNormalized}`)) return;
+
+            const targetSection = document.createElement('div');
+            targetSection.id = `page-${pageNormalized}`;
+            targetSection.className = 'main-section';
+
+            targetSection.innerHTML = `
+                <div class="page-layout">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>📑 ${displayTitle} Workspace</h3>
+                            <button class="exp" style="width: auto; padding: 4px 10px; font-size: 11px; margin: 0;" onclick="deleteSpecificWorkspace('${pageNormalized}', '${displayTitle}')">❌ Delete Page</button>
+                        </div>
+                        <input id="amt-${pageNormalized}" type="number" placeholder="Amount">
+                        <input id="remark-${pageNormalized}" placeholder="Remark">
+                        <select id="cat-${pageNormalized}" class="category-select">
+                            <option value="General">General</option>
+                            <option value="Investments">Investments</option>
+                            <option value="Bills/Invoices">Bills/Invoices</option>
+                            <option value="__add__">➕ Add Category</option>
+                        </select>
+                        <button class="add" onclick="addMoney('${pageNormalized}')">Add Money</button>
+                        <button class="exp" onclick="expenseMoney('${pageNormalized}')">Expense</button>
+                    </div>
+                    <div>
+                        <h3>Transaction Record Set</h3>
+                        <input type="text" id="search-${pageNormalized}" placeholder="Search records..." onkeyup="searchTransaction('${pageNormalized}')">
+                        <div id="list-${pageNormalized}"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('dynamic-pages-container').appendChild(targetSection);
+            
+            const dropdown = document.getElementById(`cat-${pageNormalized}`);
+            dropdown.addEventListener("change", () => {
+                if (dropdown.value === "__add__") {
+                    let newCategory = prompt("Enter New Category");
+                    if (newCategory) {
+                        newCategory = newCategory.trim();
+                        let option = document.createElement("option");
+                        option.value = newCategory;
+                        option.textContent = newCategory;
+                        dropdown.insertBefore(option, dropdown.lastElementChild);
+                        dropdown.value = newCategory;
+                    } else {
+                        dropdown.selectedIndex = 0;
+                    }
+                }
+            });
+
+            const navbar = document.getElementById('dynamic-nav-bar');
+            const settingsLink = document.getElementById('nav-btn-settings');
+            
+            const tabBtn = document.createElement('button');
+            tabBtn.className = 'nav-item';
+            tabBtn.id = `nav-btn-${pageNormalized}`;
+            tabBtn.innerHTML = `<span>📁</span>${displayTitle}`;
+            tabBtn.onclick = function() { switchPage(`page-${pageNormalized}`, tabBtn, displayTitle); };
+
+            navbar.insertBefore(tabBtn, settingsLink);
+
+            const reportSelector = document.getElementById("reportScopeSelect");
+            const newDropdownOption = document.createElement("option");
+            newDropdownOption.id = `opt-${pageNormalized}`;
+            newDropdownOption.value = pageNormalized;
+            newDropdownOption.textContent = `${displayTitle} Page Data`;
+            reportSelector.appendChild(newDropdownOption);
+
+            document.getElementById("report-generation-panel").style.display = "block";
+        }
+
+        window.createNewUserPage = function() {
+            const inputField = document.getElementById("newPageNameInput");
+            const rawValue = inputField.value.trim();
+
+            if(!rawValue) {
+                alert("Please enter a valid page name");
+                return;
+            }
+
+            const tokenKey = rawValue.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if(!tokenKey) {
+                alert("Invalid configuration tokens specified.");
+                return;
+            }
+
+            if(userPagesSet.has(tokenKey)) {
+                alert("A workspace tracking ledger matching this title token already exists.");
+                return;
+            }
+
+            userPagesSet.add(tokenKey);
+            buildUserPageDOM(tokenKey, rawValue);
+            
+            if(document.getElementById("page-empty-placeholder")) {
+                document.getElementById("page-empty-placeholder").remove();
+            }
+
+            inputField.value = "";
+            
+            const activeNavButton = document.getElementById(`nav-btn-${tokenKey}`);
+            switchPage(`page-${tokenKey}`, activeNavButton, rawValue);
+        };
+
+        // Execution process targeting removal of structural workspace models completely (Routes instantly to Settings)
+        window.deleteSpecificWorkspace = async function(scopeToken, displayTitle) {
+            const doubleCheck = confirm(`Are you absolutely sure you want to delete the "${displayTitle}" page workspace?\nThis will erase all its transactions permanently from the cloud database!`);
+            if (!doubleCheck) return;
+
+            const uid = auth.currentUser.uid;
+            const targetQuery = query(collection(db, "transactions"), where("uid", "==", uid), where("scope", "==", scopeToken));
+            const targetedSnapshots = await getDocs(targetQuery);
+
+            for (const docItem of targetedSnapshots.docs) {
+                await deleteDoc(doc(db, "transactions", docItem.id));
+            }
+
+            if(document.getElementById(`page-${scopeToken}`)) document.getElementById(`page-${scopeToken}`).remove();
+            if(document.getElementById(`nav-btn-${scopeToken}`)) document.getElementById(`nav-btn-${scopeToken}`).remove();
+            if(document.getElementById(`opt-${scopeToken}`)) document.getElementById(`opt-${scopeToken}`).remove();
+
+            userPagesSet.delete(scopeToken);
+
+            if(userPagesSet.size === 0) {
+                document.getElementById("report-generation-panel").style.display = "none";
+                
+                const restorationPlaceholder = document.createElement("div");
+                restorationPlaceholder.id = "page-empty-placeholder";
+                restorationPlaceholder.className = "main-section active";
+                restorationPlaceholder.innerHTML = `
+                    <div class="placeholder-notice" style="text-align: center; padding: 40px; color: #94a3b8; border: 2px dashed rgba(255, 255, 255, 0.1); border-radius: 16px;">
+                        <h2>👋 Welcome to Dhana Labam Wallet</h2>
+                        <p style="margin-top: 10px;">You haven't setup or selected any custom ledger tracking scopes yet.</p>
+                        <button class="settingsBtn" style="max-width: 250px; margin-top: 20px;" onclick="navigateToSettings()">Go to Settings & Add Page</button>
+                    </div>
+                `;
+                document.getElementById("dynamic-pages-container").appendChild(restorationPlaceholder);
+                
+                document.getElementById("metric-title").innerText = "No Active Page";
+                document.getElementById("bal").innerText = 0;
+                document.getElementById("cr").innerText = 0;
+                document.getElementById("db").innerText = 0;
+                document.getElementById("sv").innerText = 0;
+            } else {
+                document.getElementById("metric-title").innerText = "Settings Operations";
+            }
+
+            // Route directly over onto Settings Panel View Hub
+            navigateToSettings();
+            document.getElementById("reportScopeSelect").value = "__ALL_COMBINED__";
+            toggleResetScopeButtonState();
+
+            loadTransactions();
+            alert(`"${displayTitle}" workspace collection cleared successfully.`);
+        };
+
+        // UI Visibility Controller for the Isolated Reset Engine
+        window.toggleResetScopeButtonState = function() {
+            const dropDownValue = document.getElementById("reportScopeSelect").value;
+            const resetBtn = document.getElementById("isolatedScopeResetBtn");
+            
+            if(dropDownValue && dropDownValue !== "__ALL_COMBINED__") {
+                resetBtn.style.display = "block";
+                resetBtn.innerText = `⚠ Reset Selected Workspace (${dropDownValue.toUpperCase()})`;
+            } else {
+                resetBtn.style.display = "none";
+            }
+        };
+
+        // CUSTOM PAGE RESET OPTION: Erases data for a specific single workspace
+        window.triggerIsolatedWorkspaceReset = async function() {
+            const selectedScope = document.getElementById("reportScopeSelect").value;
+            if(!selectedScope || selectedScope === "__ALL_COMBINED__") return;
+
+            let confirmIsolatedWipe = confirm(`Are you completely sure you want to delete all financial logs for the "${selectedScope.toUpperCase()}" workspace only?\nThis action cannot be undone.`);
+            if(!confirmIsolatedWipe) return;
+
+            const uid = auth.currentUser.uid;
+            const q = query(collection(db, "transactions"), where("uid", "==", uid), where("scope", "==", selectedScope));
+            const querySnapshot = await getDocs(q);
+
+            for (const docSnap of querySnapshot.docs) {
+                await deleteDoc(doc(db, "transactions", docSnap.id));
+            }
+
+            alert(`"${selectedScope.toUpperCase()}" Workspace Records Cleared.`);
+            loadTransactions();
+        };
+
+        window.login = async function() {
+            let email = document.getElementById("user").value;
+            let password = document.getElementById("pass").value;
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (err) {
+                document.getElementById("err").innerText = err.message;
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById("loginBox").style.display = "none";
+                document.getElementById("app").style.display = "block";
+                loadTransactions();
+            } else {
+                document.getElementById("loginBox").style.display = "flex";
+                document.getElementById("app").style.display = "none";
+            }
+        });
+
+        async function addTransaction(type, scope) {
+            let amount = +document.getElementById(`amt-${scope}`).value;
+            let category = document.getElementById(`cat-${scope}`).value;
+            let remark = document.getElementById(`remark-${scope}`).value;
+
+            if (amount <= 0) {
+                alert("Invalid Amount");
+                return;
+            }
+
+            await addDoc(collection(db, "transactions"), {
+                uid: auth.currentUser.uid,
+                type,
+                scope, 
+                amount,
+                category,
+                remark,
+                date: new Date().toLocaleString()
+            });
+
+            document.getElementById(`amt-${scope}`).value = "";
+            document.getElementById(`remark-${scope}`).value = "";
+
+            loadTransactions();
+        }
+
+        window.addMoney = async function(scope) { await addTransaction("Credit", scope); };
+        window.expenseMoney = async function(scope) { await addTransaction("Debit", scope); };
+
+        async function loadTransactions() {
+            const uid = auth.currentUser.uid;
+            const q = query(collection(db, "transactions"), where("uid", "==", uid));
+            const querySnapshot = await getDocs(q);
+
+            globalRawTransactions = [];
+            querySnapshot.forEach(docSnap => {
+                let data = docSnap.data();
+                if(!data.scope) data.scope = 'home'; 
+                globalRawTransactions.push(data);
+                
+                if(!userPagesSet.has(data.scope)) {
+                    userPagesSet.add(data.scope);
+                    const capitalizedTitle = data.scope.charAt(0).toUpperCase() + data.scope.slice(1);
+                    buildUserPageDOM(data.scope, capitalizedTitle);
+                }
+            });
+
+            if(userPagesSet.size > 0 && document.getElementById("page-empty-placeholder")) {
+                document.getElementById("page-empty-placeholder").remove();
+                
+                const runningScopes = Array.from(userPagesSet);
+                const baseScope = runningScopes[0];
+                const baseTitle = baseScope.charAt(0).toUpperCase() + baseScope.slice(1);
+                
+                const baseNavBtn = document.getElementById(`nav-btn-${baseScope}`);
+                if(baseNavBtn) {
+                    switchPage(`page-${baseScope}`, baseNavBtn, baseTitle);
+                }
+            }
+
+            renderLists();
+            calculateMetrics();
+            toggleResetScopeButtonState();
+        }
+
+        function renderLists() {
+            userPagesSet.forEach(scope => {
+                const targetList = document.getElementById(`list-${scope}`);
+                if(targetList) targetList.innerHTML = "";
+            });
+
+            globalRawTransactions.forEach(d => {
+                let div = document.createElement("div");
+                div.className = "item";
+                div.innerHTML = `
+                    <span class="t-type">${d.type}</span> |
+                    <span class="t-category">${d.category}</span> |
+                    <span class="t-remark">${d.remark || "No Remark"}</span> |
+                    ₹<span class="t-amount">${d.amount}</span> |
+                    <span class="t-date">${d.date || "-"}</span>
+                `;
+
+                const containerList = document.getElementById(`list-${d.scope}`);
+                if (containerList) {
+                    containerList.prepend(div);
+                }
+            });
+        }
+
+        function calculateMetrics() {
+            let bal = 0, cr = 0, dbb = 0;
+
+            if(!currentScope) return;
+
+            globalRawTransactions.forEach(d => {
+                if (d.scope === currentScope) {
+                    if (d.type === "Credit") {
+                        bal += d.amount;
+                        cr += d.amount;
+                    } else {
+                        bal -= d.amount;
+                        dbb += d.amount;
+                    }
+                }
+            });
+
+            document.getElementById("bal").innerText = bal;
+            document.getElementById("cr").innerText = cr;
+            document.getElementById("db").innerText = dbb;
+            document.getElementById("sv").innerText = cr - dbb;
+        }
+
+        window.searchTransaction = function(scope) {
+            let input = document.getElementById(`search-${scope}`).value.toLowerCase();
+            let items = document.querySelectorAll(`#list-${scope} .item`);
+            items.forEach((item) => {
+                if (item.innerText.toLowerCase().includes(input)) {
+                    item.style.display = "block";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        };
+
+        window.logout = async function() {
+            await signOut(auth);
+            location.reload();
+        };
+
+        // ALL THE RESET OPTION: Complete master sweep across all workspaces
+        window.resetAllTransactions = async function() {
+            let confirmReset = confirm("CRITICAL: Delete all records from ALL custom pages entirely?");
+            if (!confirmReset) return;
+
+            const uid = auth.currentUser.uid;
+            const q = query(collection(db, "transactions"), where("uid", "==", uid));
+            const querySnapshot = await getDocs(q);
+
+            for (const docSnap of querySnapshot.docs) {
+                await deleteDoc(doc(db, "transactions", docSnap.id));
+            }
+
+            alert("Complete Database Purged Successfully");
+            location.reload();
+        };
+
+        // MASTER PANEL ROUTINE EXPORTS
+        window.triggerMasterPDFExport = function() {
+            const dropDownValue = document.getElementById("reportScopeSelect").value;
+            if(!dropDownValue) return;
+
+            if(dropDownValue === "__ALL_COMBINED__") {
+                executeStructuralPDFGeneration(null, "COMBINED SYSTEM PORTFOLIO", "Dhanalabam_Master_All_Pages_Report.pdf");
+            } else {
+                const normalizedTitle = dropDownValue.charAt(0).toUpperCase() + dropDownValue.slice(1);
+                executeStructuralPDFGeneration(dropDownValue, normalizedTitle, `Dhanalabam_${dropDownValue}_Report.pdf`);
+            }
+        };
+
+        window.triggerMasterCSVExport = function() {
+            const dropDownValue = document.getElementById("reportScopeSelect").value;
+            if(!dropDownValue) return;
+
+            if(dropDownValue === "__ALL_COMBINED__") {
+                executeStructuralCSVGeneration(null, "Dhanalabam_Master_All_Pages_Report.csv");
+            } else {
+                executeStructuralCSVGeneration(dropDownValue, `Dhanalabam_${dropDownValue}_Report.csv`);
+            }
+        };
+
+        // REUSABLE PDF EXPORT INFRASTRUCTURE ENGINE 
+        function executeStructuralPDFGeneration(scopeFilter, headerLabel, outputFileName) {
+            let bal = 0, cr = 0, dbb = 0;
+            
+            globalRawTransactions.forEach(d => {
+                if (!scopeFilter || d.scope === scopeFilter) {
+                    if (d.type === "Credit") { bal += d.amount; cr += d.amount; }
+                    else { bal -= d.amount; dbb += d.amount; }
+                }
+            });
+
+            const { jsPDF } = window.jspdf;
+            let docObj = new jsPDF("landscape");
+            let now = new Date();
+
+            docObj.setFont("helvetica", "bold");
+            docObj.setFontSize(16);
+            docObj.text(`DHANALABAM FINANCIAL METRICS - ${headerLabel.toUpperCase()}`, 10, 15);
+
+            docObj.setFont("helvetica", "normal");
+            docObj.setFontSize(10);
+            docObj.text("Generated: " + now.toLocaleString(), 10, 24);
+            docObj.text(`Net Valuation: Rs ${bal}   |   Deposits: Rs ${cr}   |   Debits: Rs ${dbb}`, 10, 32);
+            docObj.line(10, 36, 285, 36);
+
+            docObj.setFont("helvetica", "bold");
+            docObj.text("No", 10, 46);
+            docObj.text("Type", 25, 46);
+            docObj.text("Workspace", 50, 46);
+            docObj.text("Category", 85, 46);
+            docObj.text("Remark", 125, 46);
+            docObj.text("Amount", 210, 46);
+            docObj.text("Timestamp", 235, 46);
+            docObj.line(10, 49, 285, 49);
+
+            docObj.setFont("helvetica", "normal");
+            let y = 58;
+            let itemCounter = 1;
+
+            globalRawTransactions.forEach((d) => {
+                if (scopeFilter && d.scope !== scopeFilter) return; 
+
+                docObj.text(String(itemCounter), 10, y);
+                docObj.text(d.type, 25, y);
+                docObj.text((d.scope || "Default").substring(0, 15), 50, y);
+                docObj.text(d.category.substring(0, 15), 85, y);
+                docObj.text((d.remark || "No Remark").substring(0, 35), 125, y);
+                docObj.text("Rs " + d.amount, 210, y);
+                docObj.text((d.date || "-").substring(0, 24), 235, y);
+
+                y += 10;
+                itemCounter++;
+                
+                if (y > 180) {
+                    docObj.addPage();
+                    y = 20;
+                    docObj.setFont("helvetica", "bold");
+                    docObj.text("No", 10, 20);
+                    docObj.text("Type", 25, 20);
+                    docObj.text("Workspace", 50, 20);
+                    docObj.text("Category", 85, 20);
+                    docObj.text("Remark", 125, 20);
+                    docObj.text("Amount", 210, 20);
+                    docObj.text("Timestamp", 235, 20);
+                    docObj.line(10, 23, 285, 23);
+                    docObj.setFont("helvetica", "normal");
+                    y = 32;
+                }
+            });
+            docObj.save(outputFileName);
+        }
+
+        // REUSABLE CSV EXPORT INFRASTRUCTURE ENGINE
+        function executeStructuralCSVGeneration(scopeFilter, outputFileName) {
+            let csv = "Type,Workspace,Category,Remark,Amount,Date Time\n";
+            
+            globalRawTransactions.forEach((d) => {
+                if (scopeFilter && d.scope !== scopeFilter) return; 
+                csv += `"${d.type}","${d.scope || 'Default'}","${d.category}","${d.remark || 'No Remark'}","${d.amount}","${d.date || '-'}"\n`;
+            });
+
+            let blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = outputFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+    </script>
+</body>
+</html>
